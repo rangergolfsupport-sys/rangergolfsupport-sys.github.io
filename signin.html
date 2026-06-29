@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sign in — RangerGOLFballs</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700;900&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter',sans-serif;
+    background:linear-gradient(135deg,#0a2e14 0%,#14532d 100%);
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    padding:1.5rem;
+  }
+  .card{
+    background:#fff;border-radius:20px;padding:2.5rem 2rem;
+    text-align:center;max-width:380px;width:100%;
+    box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  }
+  .logo{width:110px;height:110px;border-radius:50%;margin:0 auto 1.25rem;display:block;border:3px solid #dcfce7;}
+  h2{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:900;color:#0a2e14;margin-bottom:.4rem;}
+  .sub{font-size:.88rem;color:#6b7280;margin-bottom:1.75rem;line-height:1.55;}
+  .divider{border:none;border-top:1px solid #e5e7eb;margin:1.5rem 0;}
+  .g-signin-wrap{display:flex;justify-content:center;}
+  .cancel{
+    display:block;margin-top:1.25rem;font-size:.82rem;color:#9ca3af;
+    text-decoration:none;cursor:pointer;background:none;border:none;
+    font-family:'Inter',sans-serif;
+  }
+  .cancel:hover{color:#6b7280;}
+  .status{font-size:.82rem;color:#16a34a;margin-top:1rem;min-height:20px;}
+</style>
+</head>
+<body>
+<div class="card">
+  <img class="logo" src="https://rangergolfsupport-sys.github.io/mascot.jpg" alt="RangerGOLFballs"
+       onerror="this.style.background='#dcfce7';this.src=''"/>
+  <h2>Welcome Back!</h2>
+  <p class="sub">Sign in with the Gmail you used to order and we'll pull up your order history instantly.</p>
+
+  <div id="g_id_onload"
+    data-client_id="668784189815-0ks9mlr2uvq6n0babqt988ie99a21crd.apps.googleusercontent.com"
+    data-callback="handleSignIn"
+    data-auto_prompt="false">
+  </div>
+  <div class="g-signin-wrap">
+    <div class="g_id_signin"
+      data-type="standard"
+      data-size="large"
+      data-theme="filled_green"
+      data-text="sign_in_with"
+      data-shape="pill"
+      data-logo_alignment="left">
+    </div>
+  </div>
+
+  <p class="status" id="status"></p>
+  <button class="cancel" onclick="window.close()">✕ Cancel</button>
+</div>
+
+<script>
+  const PARENT_ORIGIN = 'https://sites.google.com';
+
+  function handleSignIn(response) {
+    document.getElementById('status').textContent = '✅ Signing you in…';
+    try {
+      const base64  = response.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+      const payload = JSON.parse(atob(base64));
+      const user    = { name: payload.name, email: payload.email, picture: payload.picture };
+
+      // Send user data back to the Google Sites parent window
+      if (window.opener) {
+        window.opener.postMessage({ type: 'RANGER_SIGNIN', user }, '*');
+        setTimeout(() => window.close(), 600);
+      }
+    } catch(e) {
+      document.getElementById('status').textContent = '⚠️ Something went wrong. Please try again.';
+    }
+  }
+</script>
+</body>
+</html>
